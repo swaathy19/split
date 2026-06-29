@@ -1,0 +1,460 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>HomeSplit</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+padding:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+input,select,button{
+
+width:100%;
+padding:10px;
+margin-top:10px;
+border:1px solid #ccc;
+border-radius:5px;
+box-sizing:border-box;
+
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th,td{
+
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+
+}
+
+.total{
+
+margin-top:15px;
+font-size:20px;
+font-weight:bold;
+
+}
+
+button{
+
+cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🏠 HomeSplit</h2>
+
+<input
+id="expenseType"
+placeholder="Expense Type">
+
+<input
+id="amount"
+type="number"
+placeholder="Amount">
+
+<input
+id="date"
+type="date">
+
+<select id="paidBy">
+
+<option>Soniya</option>
+<option>Pavithra</option>
+<option>Sureka</option>
+<option>Rasiga</option>
+<option>Divya</option>
+<option>Swaathy</option>
+
+</select>
+
+<button onclick="addExpense()">
+Add Expense
+</button>
+
+<button onclick="downloadReport()">
+Download Report
+</button>
+
+<div class="total">
+
+Total Amount Paid :
+₹<span id="totalExpense">0</span>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Expense</th>
+<th>Amount</th>
+<th>Date</th>
+<th>Paid By</th>
+<th>Split Each</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="expenseList">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let roommates=[
+
+"Soniya",
+"Pavithra",
+"Sureka",
+"Rasiga",
+"Divya",
+"Swaathy"
+
+];
+
+let expenses=
+JSON.parse(
+localStorage.getItem(
+"homeSplit"
+)
+)||[];
+
+document.getElementById(
+"date"
+).value=
+new Date()
+.toISOString()
+.split("T")[0];
+
+display();
+
+function addExpense(){
+
+let expenseType=
+document.getElementById(
+"expenseType"
+).value;
+
+let amount=
+document.getElementById(
+"amount"
+).value;
+
+let date=
+document.getElementById(
+"date"
+).value;
+
+let paidBy=
+document.getElementById(
+"paidBy"
+).value;
+
+if(
+expenseType==""||
+amount==""
+){
+
+alert(
+"Fill all fields"
+);
+
+return;
+
+}
+
+expenses.push({
+
+expenseType,
+amount:Number(amount),
+date,
+paidBy
+
+});
+
+save();
+
+clearFields();
+
+display();
+
+}
+
+function save(){
+
+localStorage.setItem(
+
+"homeSplit",
+
+JSON.stringify(expenses)
+
+);
+
+}
+
+function display(){
+
+let table=
+document.getElementById(
+"expenseList"
+);
+
+table.innerHTML="";
+
+let total=0;
+
+expenses.forEach(
+(e,index)=>{
+
+total+=e.amount;
+
+let split=
+(
+e.amount/
+roommates.length
+).toFixed(2);
+
+table.innerHTML+=`
+
+<tr>
+
+<td>${e.expenseType}</td>
+
+<td>₹${e.amount}</td>
+
+<td>${e.date}</td>
+
+<td>${e.paidBy}</td>
+
+<td>₹${split}</td>
+
+<td>
+
+<button
+onclick=
+"editExpense(${index})">
+
+Edit
+
+</button>
+
+<button
+onclick=
+"deleteExpense(${index})">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById(
+"totalExpense"
+).innerText=
+total;
+
+}
+
+function deleteExpense(index){
+
+expenses.splice(
+index,
+1
+);
+
+save();
+
+display();
+
+}
+
+function editExpense(index){
+
+let e=
+expenses[index];
+
+document.getElementById(
+"expenseType"
+).value=
+e.expenseType;
+
+document.getElementById(
+"amount"
+).value=
+e.amount;
+
+document.getElementById(
+"date"
+).value=
+e.date;
+
+document.getElementById(
+"paidBy"
+).value=
+e.paidBy;
+
+expenses.splice(
+index,
+1
+);
+
+save();
+
+display();
+
+}
+
+function clearFields(){
+
+document.getElementById(
+"expenseType"
+).value="";
+
+document.getElementById(
+"amount"
+).value="";
+
+}
+
+function downloadReport(){
+
+let html=`
+
+<html>
+
+<body>
+
+<h2>
+HomeSplit Report
+</h2>
+
+<table
+border="1"
+cellpadding="10">
+
+<tr>
+
+<th>Expense</th>
+<th>Amount</th>
+<th>Date</th>
+<th>Paid By</th>
+<th>Split Each</th>
+
+</tr>
+
+`;
+
+expenses.forEach(e=>{
+
+let split=
+(
+e.amount/
+roommates.length
+).toFixed(2);
+
+html+=`
+
+<tr>
+
+<td>${e.expenseType}</td>
+
+<td>₹${e.amount}</td>
+
+<td>${e.date}</td>
+
+<td>${e.paidBy}</td>
+
+<td>₹${split}</td>
+
+</tr>
+
+`;
+
+});
+
+html+=`
+
+</table>
+
+</body>
+
+</html>
+
+`;
+
+let blob=
+new Blob(
+[html],
+{
+type:
+"text/html"
+}
+);
+
+let a=
+document.createElement(
+"a"
+);
+
+a.href=
+URL.createObjectURL(
+blob
+);
+
+a.download=
+"HomeSplitReport.html";
+
+a.click();
+
+}
+
+</script>
+
+</body>
+</html>
+```
